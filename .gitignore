@@ -1,4 +1,7 @@
-# Byte-compiled / optimized / DLL files
+/.venv
+.env
+__pycache__/
+.pytest_cache/# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
@@ -163,3 +166,4 @@ cython_debug/
 *.session*
 .vscode/
 *.json
+scripts/*.py
