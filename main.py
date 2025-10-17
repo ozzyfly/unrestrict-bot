@@ -8,9 +8,8 @@ from src.sender import dispatcher
 
 async def main():
     async with client:
-        # print((await client.get_entity("me")))
-        # await forward_media()
         print("Bot started")
+        await forward_media()  # Enable forwarding existing media
         HEALTHCHECK.healthy()
         await dispatcher.start_polling()
         # print(StringSession.save(client.session))

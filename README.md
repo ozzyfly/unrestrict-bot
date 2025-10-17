@@ -12,50 +12,55 @@ This is a bot to get content from restricted telegram content.
 
 Self bot that gets the message, downloads and send it using the bot.
 
-# Getting started
+## Getting started
 
-First we need to set some environment variables:
+1) Create a copy of `.env.example` named `.env` and fill in your credentials. Do NOT commit real secrets into git.
 
-## Linux
-```sh
-export API_HASH=""
-export API_ID=""
-export SESSION_STRING=""
-export BOT_TOKEN=""
-export API_HOST=""
-```
-
-## Windows (Powershell)
+2) Recommended local setup (Windows - PowerShell):
 
 ```powershell
-$Env:API_HASH = ""
-$Env:API_ID = ""
-$Env:SESSION_STRING = ""
-$Env:BOT_TOKEN = ""
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-Then install the requirements with `pip install -r requirements.txt` and run `python3 main.py`
+3) Download latest 10 media files (example):
 
-Or just build the docker image and run the container with:
-
-```
-docker run --rm -it -e API_HASH=$API_HASH -e API_ID=$API_ID -e SESSION_STRING=$SESSION_STRING -e BOT_TOKEN=$BOT_TOKEN kamuri/unrestrict-bot
-```
-
-Using Telegram's bot api, your bot only supports a limited file size for both download and upload. For upload, the limit is only 50M. 
-
-I recommend you to host your own bot api server. In case you want to deploy both the api server and the bot without a lot of configurations, just set your environment variables and run using docker-compose:
-
-```sh
-docker-compose up --build -d
+```powershell
+# make sure .env is filled and virtualenv activated
+python scripts/download_latest10.py
 ```
 
-# Getting the SESSION_STRING
-Just run sessionstring.py
+4) To run the bot (continuous mode):
 
-If it asks you for a bot token or your number, use your number.
+```powershell
+python main.py
+```
+
+Notes on limits: using Telegram Bot API has upload/download size limits (e.g. ~50MB). The download script uses a user session so it is not subject to the bot API upload limit.
+
+## Getting the SESSION_STRING
+Run `sessionstring.py` and follow the prompts to create your user session string. Keep it private and store it only in `.env`.
 
 # TODO
 
 - Add caching
 - Add private chats and channels support
+
+## Quick setup (macOS / zsh)
+
+If you are on macOS with zsh, use the included setup script to create a virtualenv and install dependencies:
+
+```sh
+zsh scripts/setup_env.sh
+```
+
+The script will create a `.venv` directory, install packages from `requirements.txt`, and copy `.env.example` to `.env` if you don't already have one. Edit `.env` and fill your real credentials before running the bot.
+
+After the env is ready, run:
+
+```sh
+python3 main.py
+```
+
+Or use Docker / docker-compose as shown above.

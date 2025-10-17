@@ -13,10 +13,18 @@ from telethon.errors.rpcerrorlist import (
 )
 from telethon.sessions import StringSession
 from telethon.tl.custom.message import Message
+import re
 from telethon.tl.functions.messages import ImportChatInviteRequest
 from telethon.tl.types import InputMessagesFilterPhotoVideo
 
-from src.configs import API_HASH, API_ID, SESSION_STRING
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_ID = os.getenv('API_ID')
+API_HASH = os.getenv('API_HASH')
+SESSION_STRING = os.getenv('SESSION_STRING')
 
 client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
 
@@ -53,7 +61,32 @@ async def join_channel_or_group(invite_link_hash: str) -> dict[str, str | bool]:
 
 
 async def get_chat_history(chat_id: str, min_id=0):
+    # Resolve chat_id to an entity that Telethon accepts. Try several formats.
+    entity = None
+    try:
+        entity = await client.get_entity(chat_id)
+    except Exception:
+        # Try extracting numeric id and search dialogs
+        try:
+            numeric = int(re.sub(r"\D", "", str(chat_id)))
+        except Exception:
+            numeric = None
+
+        if numeric is not None:
+            async for dialog in client.iter_dialogs(limit=1000):
+                ent = dialog.entity
+                ent_id = getattr(ent, "id", None)
+                if ent_id is None:
+                    continue
+                # match either raw id or with/without -100 prefix
+                if ent_id == numeric or ent_id == -numeric:
+                    entity = ent
+                    break
+
+    if entity is None:
+        raise ValueError(f"Cannot resolve chat entity for: {chat_id}")
+
     async for message in client.iter_messages(
-        chat_id, reverse=True, filter=InputMessagesFilterPhotoVideo, min_id=min_id
+        entity, reverse=True, filter=InputMessagesFilterPhotoVideo, min_id=min_id
     ):
         yield message
